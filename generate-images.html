@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Placeholder Images</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a2e;
+            color: white;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Generating Placeholder Images...</h1>
+    <div id="status"></div>
+
+    <script>
+        const projects = [
+            { name: 'project2.jpg', title: 'Task Management', gradient: ['#f093fb', '#f5576c'] },
+            { name: 'project3.jpg', title: 'Creative Portfolio', gradient: ['#667eea', '#764ba2'] },
+            { name: 'project4.jpg', title: 'Weather Dashboard', gradient: ['#4facfe', '#00f2fe'] },
+            { name: 'project5.jpg', title: 'Social Media', gradient: ['#43e97b', '#38f9d7'] },
+            { name: 'project6.jpg', title: 'Fitness Tracker', gradient: ['#fa709a', '#fee140'] }
+        ];
+
+        function createPlaceholder(project) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 800;
+            canvas.height = 600;
+            const ctx = canvas.getContext('2d');
+
+            // Create gradient background
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, project.gradient[0]);
+            gradient.addColorStop(1, project.gradient[1]);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Add overlay pattern
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+            for (let i = 0; i < 20; i++) {
+                for (let j = 0; j < 20; j++) {
+                    if ((i + j) % 2 === 0) {
+                        ctx.fillRect(i * 40, j * 30, 40, 30);
+                    }
+                }
+            }
+
+            // Add text
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.font = 'bold 48px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(project.title, canvas.width / 2, canvas.height / 2);
+
+            // Add decorative elements
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(50, 50, canvas.width - 100, canvas.height - 100);
+
+            return canvas;
+        }
+
+        function downloadImage(canvas, filename) {
+            return new Promise((resolve) => {
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    setTimeout(resolve, 500);
+                }, 'image/jpeg', 0.9);
+            });
+        }
+
+        async function generateAll() {
+            const statusDiv = document.getElementById('status');
+
+            for (const project of projects) {
+                const canvas = createPlaceholder(project);
+                await downloadImage(canvas, project.name);
+                statusDiv.innerHTML += `<div class="status">✓ Generated ${project.name}</div>`;
+            }
+
+            statusDiv.innerHTML += '<div class="status" style="background: rgba(102, 126, 234, 0.3); margin-top: 20px;">✓ All images generated! Please save them to your project folder.</div>';
+        }
+
+        // Auto-generate on load
+        window.addEventListener('load', generateAll);
+    </script>
+</body>
+
+</html>
